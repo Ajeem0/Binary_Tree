@@ -1,4 +1,5 @@
 #include<iostream>
+#include<algorithm>
 using namespace std;
 
 class BinaryTreeNode{
@@ -12,13 +13,13 @@ public:
     left = nullptr;
     right= nullptr;
  }
- int maxDepthRecursive(BinaryTreeNode* root){
+ static int maxDepthRecursive(BinaryTreeNode* root){
     if(root == nullptr)
         return 0;
     int leftdepth = maxDepthRecursive(root->left);
     int rightdepth = maxDepthRecursive(root->right);
 
-    return (leftdepth > rightdepth) ? leftdepth + 1: rightdepth + 1;
+    return max(leftdepth, rightdepth) + 1;
  }
 };
 
@@ -29,8 +30,7 @@ int main(){
     root->left->left = new BinaryTreeNode(4);   
     root->left->right = new BinaryTreeNode(5);   
 
-    BinaryTreeNode* tree;
-    cout<<"Height of the Binary tree is : "<<tree->maxDepthRecursive(root)<<endl;
+    cout<<"Height of the Binary tree is : "<<BinaryTreeNode::maxDepthRecursive(root)<<endl;
     return 0;
 
     /*Example Tree
