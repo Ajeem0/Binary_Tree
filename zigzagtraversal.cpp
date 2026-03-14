@@ -1,8 +1,7 @@
 #include<iostream>
 #include<vector>
 #include<queue>
-#include<stack>
-#include<algorithm>
+#include<deque>
 
 using namespace std;
 
@@ -30,25 +29,25 @@ public:
         q.push(root);
         q.push(nullptr);  //level delimiter
         bool leftToRight = true;
-        vector<int> curr;
+        // Use deque so we can push_front for right-to-left levels in O(1),
+        // avoiding an O(m) reverse() call on every other level.
+        deque<int> curr;
 
         while (!q.empty()) {
             BinaryTreeNode* tmp = q.front();
             q.pop();
 
             if(tmp != nullptr) {
-                curr.push_back(tmp->data);
+                if(leftToRight)
+                    curr.push_back(tmp->data);   // left-to-right: append
+                else
+                    curr.push_front(tmp->data);  // right-to-left: prepend (O(1))
                 if(tmp->left != nullptr)
                     q.push(tmp->left);
                 if(tmp->right != nullptr)
                     q.push(tmp->right);
             } else{
-                if(leftToRight) {
-                    res.push_back(curr);
-                } else {
-                    reverse(curr.begin(), curr.end());
-                    res.push_back(curr);
-                }
+                res.push_back(vector<int>(curr.begin(), curr.end()));
                 curr.clear();
 
                 if(!q.empty()) {

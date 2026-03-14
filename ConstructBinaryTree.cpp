@@ -1,5 +1,6 @@
 #include<iostream>
 #include<vector>
+#include<unordered_map>
 using namespace std;
 
 class BinaryTreeNode{
@@ -21,25 +22,29 @@ public:
         if(preorder.empty() || preorder.size() != inorder.size()){
             return nullptr;
         }
-        return buildBT(preorder,0, preorder.size()-1, inorder, 0, inorder.size()-1);
+        // Precompute inorder indices for O(1) lookup instead of O(n) linear scan
+        unordered_map<int, int> inorderIndex;
+        for(int i = 0; i < (int)inorder.size(); i++){
+            inorderIndex[inorder[i]] = i;
+        }
+        return buildBT(preorder, 0, preorder.size()-1, 0, inorderIndex);
     }
 private:
+    // Time: O(n)  — each node visited once with O(1) map lookup
     BinaryTreeNode* buildBT(vector<int>& preorder, int preStart, int preEnd,
-                            vector<int>& inorder, int inStart, int inEnd){
-        if(preStart > preEnd || inStart > inEnd)
+                            int inStart, unordered_map<int, int>& inorderIndex){
+        if(preStart > preEnd)
             return nullptr;
         int data = preorder[preStart];
         BinaryTreeNode* cur = new BinaryTreeNode(data);
-        
-        int offset = inStart;
-        while(offset <= inEnd && inorder[offset] != data)
-            offset++;
+
+        int offset = inorderIndex[data];  // O(1) lookup replaces O(n) linear scan
         int leftSize = offset - inStart;
-        cur->left = buildBT(preorder,preStart + 1, preStart + leftSize, inorder, inStart, offset - 1);
-        cur->right = buildBT(preorder, preStart + leftSize + 1 , preEnd, inorder,offset + 1,inEnd);
+        cur->left = buildBT(preorder, preStart + 1, preStart + leftSize, inStart, inorderIndex);
+        cur->right = buildBT(preorder, preStart + leftSize + 1, preEnd, offset + 1, inorderIndex);
 
         return cur;
-        }
+    }
 };
 
 //Print the inorder of the constructed tree

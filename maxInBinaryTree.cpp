@@ -1,4 +1,5 @@
 #include<iostream>
+#include<algorithm>
 #include<climits>
 using namespace std;
 
@@ -23,23 +24,13 @@ BinaryTree(){
     root = nullptr;
 }
 int maxInBinaryTree(BinaryTreeNode* node){
-    int max_value = INT_MIN;
-    if(node!= nullptr){
-        int left_max = maxInBinaryTree(node->left);//It traverse the left part of current node
-        int right_max = maxInBinaryTree(node->right);// It traverse the right part of current node
+    if(node == nullptr)
+        return INT_MIN;
 
-        if(left_max>right_max)
-            max_value = left_max;
-        else
-            max_value = right_max;
-        
-        if(node->data > max_value){
-            max_value = node->data;
-        }
+    int left_max  = maxInBinaryTree(node->left);   // traverse left subtree
+    int right_max = maxInBinaryTree(node->right);  // traverse right subtree
 
-    }
-    return max_value;
-
+    return max({node->data, left_max, right_max});
 }
 
 };

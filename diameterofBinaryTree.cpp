@@ -36,28 +36,24 @@ public:
     }
 
     //Approach 2: Alternative method without using class/global variable
+    // Uses a helper that returns {diameter, height} in a single O(n) pass,
+    // avoiding the O(n²) cost of calling height() separately at every node.
     int diameter(BinaryTreeNode* root){
-        if(root == nullptr)
-            return 0;
-        
-
-        //Diameter passing through root
-        int len1 = height(root->left) + height(root->right);
-
-        //Diameter not passing through root
-        int len2 = max(diameter(root->left),diameter(root->right));
-
-        return max(len1, len2);
+        return diameterAndHeight(root).first;
     }
-    
-    int height(BinaryTreeNode* root){
-        if(root == nullptr)
-            return 0;
-        
-        int leftDepth = height(root->left);
-        int rightDepth = height(root->right);
 
-        return max(leftDepth, rightDepth) + 1;
+private:
+    // Returns {diameter, height} for the subtree rooted at root
+    pair<int,int> diameterAndHeight(BinaryTreeNode* root){
+        if(root == nullptr)
+            return {0, 0};
+
+        auto [leftDia,  leftH]  = diameterAndHeight(root->left);
+        auto [rightDia, rightH] = diameterAndHeight(root->right);
+
+        int dia    = max({leftH + rightH, leftDia, rightDia});
+        int height = max(leftH, rightH) + 1;
+        return {dia, height};
     }
 };
 
